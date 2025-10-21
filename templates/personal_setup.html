@@ -1,0 +1,51 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Personal Profile Setup - Cyber Recon Portal</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body class="login-body">
+    <div class="login-container">
+        <div class="login-header">
+            <h1 class="glitch">👤 PERSONAL PROFILE</h1>
+            <p>COMPLETE YOUR PROFILE SETUP</p>
+        </div>
+        
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                {% for category, message in messages %}
+                    <div class="alert alert-{{ category }}">{{ message }}</div>
+                {% endfor %}
+            {% endif %}
+        {% endwith %}
+        
+        <form method="POST" class="setup-form">
+            <div class="form-group">
+                <label for="full_name">FULL NAME:</label>
+                <input type="text" id="full_name" name="full_name" class="terminal-input" required placeholder="Enter your full name">
+            </div>
+            
+            <div class="form-group">
+                <label for="email">EMAIL ADDRESS:</label>
+                <input type="email" id="email" name="email" class="terminal-input" required placeholder="your.email@example.com">
+            </div>
+            
+            <div class="form-group">
+                <label for="organization">ORGANIZATION:</label>
+                <input type="text" id="organization" name="organization" class="terminal-input" placeholder="Company/University (Optional)">
+            </div>
+            
+            <button type="submit" class="cyber-button" style="width: 100%;">
+                ✅ COMPLETE SETUP & ENTER PORTAL
+            </button>
+        </form>
+        
+        <div style="margin-top: 1rem; text-align: center;">
+            <a href="{{ url_for('choose_interface') }}" style="color: #00cc00; text-decoration: none;">← BACK TO INTERFACE SELECTION</a>
+        </div>
+    </div>
+<div class="made-by">🚀 CYBER RECON PORTAL • <strong>MADE BY UDYANSH SINGH SHAH</strong> 🚀</div></body>
+</html>
+

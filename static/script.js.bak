@@ -1,0 +1,78 @@
+// static/script.js - tabs + UX + full-scan confirmation
+document.addEventListener('DOMContentLoaded', () => {
+  initTabs();
+  initPeopleForm();
+  initSitesFormUX();
+});
+
+function initTabs(){
+  const tabs = document.querySelectorAll('.tab-btn');
+  const sections = document.querySelectorAll('.tab');
+
+  tabs.forEach(tab => {
+    tab.addEventListener('click', () => {
+      tabs.forEach(t => t.classList.remove('active'));
+      tab.classList.add('active');
+      const target = tab.dataset.target;
+      sections.forEach(s => {
+        if (s.id === target) s.classList.add('active');
+        else s.classList.remove('active');
+      });
+      tab.blur();
+    });
+  });
+}
+
+function initPeopleForm(){
+  const peopleForm = document.getElementById('people-form');
+  const out = document.getElementById('people-results');
+  if (!peopleForm || !out) return;
+  peopleForm.addEventListener('submit', (e) => {
+    e.preventDefault();
+    const name = (peopleForm.name && peopleForm.name.value || '').trim();
+    if (!name) {
+      out.innerHTML = `<div class="card"><p class="muted">Please enter a name to search (placeholder).</p></div>`;
+      return;
+    }
+    out.innerHTML = `<div class="card"><p class="muted">Searching public sources for <strong>${escapeHtml(name)}</strong> (placeholder). Implement legal data sources and API keys to fetch real results.</p></div>`;
+  });
+}
+
+function initSitesFormUX(){
+  const sitesForm = document.getElementById('sites-form');
+  if (!sitesForm) return;
+  sitesForm.addEventListener('submit', (e) => {
+    const scanAll = sitesForm.querySelector('input[name="scan_all_ports"]');
+    if (scanAll && scanAll.checked) {
+      const ok = confirm("FULL PORT SCAN: You are about to scan ports 1–65535. This can take a long time and should only be run against systems you own. Proceed?");
+      if (!ok) {
+        e.preventDefault();
+        return;
+      }
+    }
+    const submitBtn = sitesForm.querySelector('button[type="submit"]');
+    if (submitBtn) {
+      submitBtn.disabled = true;
+      const origText = submitBtn.innerHTML;
+      submitBtn.innerHTML = 'Checking…';
+      setTimeout(() => {
+        submitBtn.disabled = false;
+        submitBtn.innerHTML = origText;
+      }, 120000); // re-enable after 2 minutes if server doesn't respond
+    }
+  });
+}
+
+function doPeopleSearch(){
+  const name = document.querySelector('input[name="name"]').value.trim();
+  const out = document.getElementById('people-results');
+  if(!name){ out.innerHTML = '<div class="card"><p class="muted">Enter a name to start (placeholder).</p></div>'; return; }
+  out.innerHTML = `<div class="card"><p class="muted">Placeholder results for <strong>${escapeHtml(name)}</strong>. Implement legal public-source searches next.</p></div>`;
+}
+
+function escapeHtml(str){
+  if (!str) return '';
+  return String(str).replace(/[&<>"'`=\/]/g, s => {
+    return ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":"&#39;","/":"&#x2F;","=":"&#x3D;","`":"&#x60;"}[s]);
+  });
+}

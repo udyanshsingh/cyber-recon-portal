@@ -1,0 +1,218 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Network Tools - Cyber Recon Portal</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <style>
+        .tool-section {
+            background: rgba(26, 0, 26, 0.9);
+            border: 2px solid #ff00ff;
+            border-radius: 10px;
+            padding: 1.5rem;
+            margin-bottom: 1.5rem;
+        }
+        .results-box {
+            background: rgba(38, 0, 38, 0.7);
+            border: 1px solid #ff66ff;
+            border-radius: 5px;
+            padding: 1rem;
+            margin-top: 1rem;
+            max-height: 400px;
+            overflow-y: auto;
+            font-family: 'Courier New', monospace;
+            font-size: 0.9rem;
+            color: #00ff00;
+            white-space: pre-wrap;
+            word-wrap: break-word;
+        }
+        .scan-type-selector {
+            display: flex;
+            gap: 1rem;
+            margin: 1rem 0;
+            flex-wrap: wrap;
+        }
+        .scan-type-option {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+        .nmap-results {
+            background: rgba(0, 20, 0, 0.8);
+            border: 2px solid #00ff00;
+        }
+        .tool-results {
+            background: rgba(20, 0, 20, 0.8);
+            border: 2px solid #ff66ff;
+        }
+        .installation-box {
+            background: rgba(38, 0, 38, 0.7);
+            border: 1px solid #ff00ff;
+            border-radius: 5px;
+            padding: 1rem;
+            margin: 0.5rem 0;
+        }
+        .installation-box pre {
+            color: #00ff00;
+            margin: 0;
+            font-family: 'Courier New', monospace;
+            font-size: 0.8rem;
+        }
+    </style>
+</head>
+<body class="dashboard-body">
+    <div class="header">
+        <h1 class="glitch">🛠️ ADVANCED NETWORK TOOLS</h1>
+        <div class="user-info">
+            Welcome, <strong>{{ session.username }}</strong> | 
+            <a href="{{ url_for('dashboard') }}" class="logout-btn">📊 DASHBOARD</a> |
+            <a href="{{ url_for('people_search') }}" class="logout-btn">👤 PEOPLE SEARCH</a> |
+            <a href="{{ url_for('logout') }}" class="logout-btn">🚪 LOGOUT</a>
+        </div>
+    </div>
+
+    <div class="container">
+        <!-- Flash Messages -->
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                {% for category, message in messages %}
+                    <div class="alert alert-{{ category }}">{{ message }}</div>
+                {% endfor %}
+            {% endif %}
+        {% endwith %}
+
+        <!-- Real Nmap Scanner -->
+        <div class="tool-section">
+            <h2>🔍 REAL NMAP PORT SCANNER</h2>
+            <p style="color: #ff66ff; margin-bottom: 1rem;">
+                Perform ACTUAL Nmap scans like professionals. Requires Nmap installed on your system.
+            </p>
+            
+            <form method="POST" action="{{ url_for('advanced_scan') }}">
+                <div class="form-group">
+                    <label for="target">TARGET (IP/Domain):</label>
+                    <input type="text" id="target" name="target" class="terminal-input" placeholder="google.com or 192.168.1.1" required value="{{ session.get('nmap_target', '') }}">
+                </div>
+                
+                <div class="scan-type-selector">
+                    <div class="scan-type-option">
+                        <input type="radio" id="quick_scan" name="scan_type" value="quick" checked>
+                        <label for="quick_scan">🚀 QUICK SCAN (Top 100 ports)</label>
+                    </div>
+                    <div class="scan-type-option">
+                        <input type="radio" id="detailed_scan" name="scan_type" value="detailed">
+                        <label for="detailed_scan">🔍 DETAILED SCAN (OS & Version detection)</label>
+                    </div>
+                    <div class="scan-type-option">
+                        <input type="radio" id="full_scan" name="scan_type" value="full">
+                        <label for="full_scan">🎯 FULL PORT SCAN (All 65535 ports)</label>
+                    </div>
+                </div>
+                
+                <button type="submit" class="cyber-button">🚀 START REAL NMAP SCAN</button>
+            </form>
+
+            {% if session.get('nmap_results') %}
+            <div class="results-box nmap-results">
+                <h4 style="color: #00ff00; margin-bottom: 0.5rem;">
+                    🔍 NMAP Results for {{ session.get('nmap_target') }} ({{ session.get('nmap_scan_type') }} scan)
+                </h4>
+                <pre>{{ session.get('nmap_results') }}</pre>
+            </div>
+            {% endif %}
+        </div>
+
+        <!-- Network Diagnostic Tools -->
+        <div class="tool-section">
+            <h2>🌐 REAL NETWORK DIAGNOSTIC TOOLS</h2>
+            <p style="color: #ff66ff; margin-bottom: 1rem;">
+                ACTUAL network diagnostics using system commands - No demo mode!
+            </p>
+            
+            <form method="POST">
+                <input type="hidden" name="tool_type" value="ping">
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="ping_target">PING TOOL:</label>
+                        <input type="text" id="ping_target" name="target" class="terminal-input" placeholder="google.com" required>
+                    </div>
+                    <button type="submit" class="cyber-button" style="margin-top: 1.8rem;">📡 REAL PING</button>
+                </div>
+            </form>
+
+            <form method="POST">
+                <input type="hidden" name="tool_type" value="dns">
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="dns_target">DNS LOOKUP:</label>
+                        <input type="text" id="dns_target" name="target" class="terminal-input" placeholder="instagram.com" required>
+                    </div>
+                    <button type="submit" class="cyber-button" style="margin-top: 1.8rem;">🔍 REAL DNS LOOKUP</button>
+                </div>
+            </form>
+
+            <form method="POST">
+                <input type="hidden" name="tool_type" value="whois">
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="whois_target">WHOIS LOOKUP:</label>
+                        <input type="text" id="whois_target" name="target" class="terminal-input" placeholder="instagram.com" required>
+                    </div>
+                    <button type="submit" class="cyber-button" style="margin-top: 1.8rem;">📋 REAL WHOIS LOOKUP</button>
+                </div>
+            </form>
+
+            {% if results and tool_used %}
+            <div class="results-box tool-results">
+                <h4 style="color: #ff66ff; margin-bottom: 0.5rem;">
+                    📊 {{ tool_used.upper() }} Results
+                </h4>
+                <pre>{{ results.output if results.success else results.error }}</pre>
+            </div>
+            {% endif %}
+        </div>
+
+        <!-- Installation Instructions -->
+        <div class="tool-section">
+            <h2>⚙️ REQUIRED INSTALLATIONS FOR FULL FUNCTIONALITY</h2>
+            
+            <div class="installation-box">
+                <h4 style="color: #ff00ff;">For Linux/Mac:</h4>
+                <pre>sudo apt update && sudo apt install nmap whois dnsutils python3-pip -y
+git clone https://github.com/sherlock-project/sherlock.git
+cd sherlock && pip install -r requirements.txt</pre>
+            </div>
+            
+            <div class="installation-box">
+                <h4 style="color: #ff00ff;">For Windows:</h4>
+                <pre># Install Nmap from: https://nmap.org/download.html
+# Add Nmap to system PATH
+# Install Python requirements:
+pip install requests beautifulsoup4 sherlock-project</pre>
+            </div>
+
+            <div class="installation-box">
+                <h4 style="color: #00ff00;">✅ CURRENTLY WORKING FEATURES:</h4>
+                <ul style="color: #ff66ff; margin-left: 1rem;">
+                    <li>🔍 Real Nmap Port Scanning</li>
+                    <li>📡 Real Ping Commands</li>
+                    <li>🔍 Real DNS Lookups</li>
+                    <li>📋 Real WHOIS Queries</li>
+                    <li>👤 Real People Search (Sherlock + Google)</li>
+                    <li>🌐 Real Social Media Profile Discovery</li>
+                </ul>
+            </div>
+        </div>
+    </div>
+
+    <div class="made-by">🚀 CYBER RECON PORTAL • <strong>REAL INTEGRATION EDITION</strong> • MADE BY UDYANSH SINGH SHAH 🚀</div>
+
+    <script>
+        // Clear Nmap results when page loads
+        window.addEventListener('load', function() {
+            // Keep the results visible for the current session
+        });
+    </script>
+</body>
+</html>

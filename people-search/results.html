@@ -1,0 +1,83 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Search Results - People Search</title>
+    <link rel="stylesheet" href="../styles.css">
+    <link rel="stylesheet" href="search.css">
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>📊 Search Results</h1>
+            <div class="navigation-links">
+                <a href="index.html" class="back-link">🔍 New Search</a>
+                <a href="../index.html" class="back-link">🏠 Back to Main Site</a>
+            </div>
+        </header>
+        
+        <div class="results-info">
+            <p>Detailed results based on your search criteria will appear here.</p>
+            <div class="search-stats">
+                <div class="stat-card">
+                    <h3>Platforms Searched</h3>
+                    <ul>
+                        <li>Google Search</li>
+                        <li>Social Media Networks</li>
+                        <li>Professional Databases</li>
+                        <li>Public Records</li>
+                    </ul>
+                </div>
+                <div class="stat-card">
+                    <h3>Next Steps</h3>
+                    <ul>
+                        <li>Review all search results</li>
+                        <li>Cross-reference information</li>
+                        <li>Verify data accuracy</li>
+                        <li>Export results if needed</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+        <div id="dynamic-results" class="dynamic-results">
+            <div class="result-placeholder">
+                <h3>🔍 No active search results</h3>
+                <p>Perform a search from the main page to see results here.</p>
+                <a href="index.html" class="result-link">Start a new search →</a>
+            </div>
+        </div>
+    </div>
+    
+    <script>
+        // Check for URL parameters to show specific results
+        const urlParams = new URLSearchParams(window.location.search);
+        const searchType = urlParams.get('type');
+        const searchQuery = urlParams.get('query');
+
+        if (searchType && searchQuery) {
+            document.getElementById('dynamic-results').innerHTML = `
+                <div class="result-card">
+                    <h3>Search Results for: "${decodeURIComponent(searchQuery)}"</h3>
+                    <p>Type: ${searchType}</p>
+                    <p>This is a results page that can be enhanced to show detailed information from your searches.</p>
+                </div>
+                <div class="result-card">
+                    <div class="result-platform">Enhanced Results</div>
+                    <p>In a full implementation, this page would show:</p>
+                    <ul>
+                        <li>Detailed profile information</li>
+                        <li>Social media accounts found</li>
+                        <li>Contact information</li>
+                        <li>Location data</li>
+                        <li>Employment history</li>
+                    </ul>
+                </div>
+            `;
+        }
+
+        console.log('Results page loaded with parameters:', { searchType, searchQuery });
+    </script>
+</body>
+</html>

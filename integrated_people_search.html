@@ -1,0 +1,85 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cyber Recon Portal - People Search</title>
+    <link rel="stylesheet" href="styles.css">
+    <link rel="stylesheet" href="people-search/search.css">
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>Cyber Recon Portal</h1>
+            <nav>
+                <!-- Your existing navigation -->
+                <a href="#tools">Tools</a>
+                <a href="#people-search" class="active">🔍 People Search</a>
+                <a href="#reports">Reports</a>
+            </nav>
+        </header>
+
+        <main>
+            <!-- Your existing tools and content -->
+            
+            <!-- Integrated People Search Section -->
+            <section id="people-search">
+                <div class="search-header">
+                    <h2>🔍 Advanced People Search</h2>
+                    <p>Find individuals across multiple platforms using name, email, or image</p>
+                </div>
+
+                <div class="search-options">
+                    <div class="option-tabs">
+                        <button class="tab-btn active" data-tab="name">Search by Name</button>
+                        <button class="tab-btn" data-tab="email">Search by Email</button>
+                        <button class="tab-btn" data-tab="image">Search by Image</button>
+                    </div>
+
+                    <!-- Name Search -->
+                    <div id="name-tab" class="tab-content active">
+                        <form id="name-search-form" class="search-form">
+                            <div class="input-group">
+                                <input type="text" id="person-name" placeholder="Enter full name (e.g., John Smith)" required>
+                                <button type="submit">🔍 Search Name</button>
+                            </div>
+                        </form>
+                    </div>
+
+                    <!-- Email Search -->
+                    <div id="email-tab" class="tab-content">
+                        <form id="email-search-form" class="search-form">
+                            <div class="input-group">
+                                <input type="email" id="person-email" placeholder="Enter email address" required>
+                                <button type="submit">🔍 Search Email</button>
+                            </div>
+                        </form>
+                    </div>
+
+                    <!-- Image Search -->
+                    <div id="image-tab" class="tab-content">
+                        <form id="image-search-form" class="search-form">
+                            <div class="input-group">
+                                <input type="file" id="person-image" accept="image/*" required>
+                                <button type="submit">🔍 Search Image</button>
+                            </div>
+                            <div id="image-preview" class="image-preview"></div>
+                        </form>
+                    </div>
+                </div>
+
+                <div id="search-results" class="search-results">
+                    <div class="loading-spinner" id="loading-spinner" style="display: none;">
+                        <div class="spinner"></div>
+                        <p>Searching across multiple platforms...</p>
+                    </div>
+                    <div id="results-container"></div>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <!-- Use the same JavaScript from people search -->
+    <script src="people-search/search.js"></script>
+</body>
+</html>

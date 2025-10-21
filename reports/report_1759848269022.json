@@ -1,0 +1,110 @@
+{
+  "target": "telegram.com",
+  "resolved_ip": "151.101.190.62",
+  "geo": {
+    "ip": "151.101.190.62",
+    "country": "United Kingdom",
+    "region": "England",
+    "city": "London",
+    "isp": "Fastly, Inc."
+  },
+  "whois": {
+    "domain": "telegram.com",
+    "registrar": "GoDaddy Corporate Domains, LLC",
+    "creation_date": "1995-07-26 04:00:00",
+    "expiration_date": "2026-07-25 04:00:00"
+  },
+  "ssl": {
+    "subject_common_name": "telegram.com",
+    "issuer": "((('countryName', 'US'),), (('organizationName', \"Let's Encrypt\"),), (('commonName', 'R13'),))",
+    "notBefore": "Aug 30 22:46:28 2025 GMT",
+    "notAfter": "Nov 28 22:46:27 2025 GMT"
+  },
+  "timestamp": 1759848268996,
+  "results": [
+    {
+      "port": 22,
+      "status": "Closed",
+      "service": "SSH",
+      "banner": ""
+    },
+    {
+      "port": 25,
+      "status": "Closed",
+      "service": "SMTP",
+      "banner": ""
+    },
+    {
+      "port": 23,
+      "status": "Closed",
+      "service": "TELNET",
+      "banner": ""
+    },
+    {
+      "port": 21,
+      "status": "Closed",
+      "service": "FTP",
+      "banner": ""
+    },
+    {
+      "port": 27,
+      "status": "Closed",
+      "service": "Unknown",
+      "banner": ""
+    },
+    {
+      "port": 33,
+      "status": "Closed",
+      "service": "Unknown",
+      "banner": ""
+    },
+    {
+      "port": 30,
+      "status": "Closed",
+      "service": "Unknown",
+      "banner": ""
+    },
+    {
+      "port": 34,
+      "status": "Closed",
+      "service": "Unknown",
+      "banner": ""
+    },
+    {
+      "port": 26,
+      "status": "Closed",
+      "service": "Unknown",
+      "banner": ""
+    },
+    {
+      "port": 24,
+      "status": "Closed",
+      "service": "Unknown",
+      "banner": ""
+    },
+    {
+      "port": 32,
+      "status": "Closed",
+      "service": "Unknown",
+      "banner": ""
+    },
+    {
+      "port": 31,
+      "status": "Closed",
+      "service": "Unknown",
+      "banner": ""
+    },
+    {
+      "port": 28,
+      "status": "Closed",
+      "service": "Unknown",
+      "banner": ""
+    },
+    {
+      "port": 29,
+      "status": "Closed",
+      "service": "Unknown",
+      "banner": ""
+    }
+  ]
+}

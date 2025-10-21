@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1"/>
+  <title>Cyber Recon Portal</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+  <header class="mast">
+    <div class="brand">
+      <h1>CYBER RECON PORTAL</h1>
+      <p class="tag">Passive reconnaissance • Use responsibly • College demo</p>
+    </div>
+  </header>
+
+  <nav class="tabs">
+    <button class="tab-btn active" data-target="sites">Sites</button>
+    <button class="tab-btn" data-target="people">People</button>
+  </nav>
+
+  <main class="container">
+    <section id="sites" class="tab active">
+      <div class="card">
+        <h2>Site Lookup</h2>
+        <p class="muted">Enter a domain or IP. Passive checks by default (WHOIS, DNS, SSL).</p>
+
+        <form id="sites-form" method="POST" action="/scan-site" class="form">
+          <label class="field">
+            <span>Domain / IP</span>
+            <input type="text" name="target" placeholder="example.com or 192.0.2.1" required autocomplete="off">
+          </label>
+
+          <label class="field inline">
+            <input type="checkbox" name="scan_ports" value="1">
+            <span>Run short TCP connect scan (safe demo) — only for localhost/private</span>
+          </label>
+
+          <label class="field inline">
+            <input type="checkbox" name="scan_all_ports" value="1" id="scan_all_ports">
+            <span>Scan ALL TCP ports (1–65535) — I confirm this host is mine and I have permission</span>
+          </label>
+
+          <div class="actions">
+            <button type="submit" class="btn">Check Site</button>
+          </div>
+        </form>
+      </div>
+
+      {% if scan_result %}
+      <div class="card results">
+        <h3>Results for: <span class="target">{{ target }}</span></h3>
+
+        <section>
+          <h4>WHOIS</h4>
+          <pre class="mono">{{ scan_result['whois'] }}</pre>
+        </section>
+
+        <section>
+          <h4>DNS</h4>
+          <pre class="mono">{{ scan_result['dns'] }}</pre>
+        </section>
+
+        <section>
+          <h4>SSL</h4>
+          <pre class="mono">{{ scan_result['ssl'] }}</pre>
+        </section>
+
+        {% if scan_result.get('ports') %}
+        <section>
+          <h4>Ports</h4>
+          {% if scan_result['ports'] is string %}
+            <p class="muted">{{ scan_result['ports'] }}</p>
+          {% else %}
+            <table class="nice">
+              <thead><tr><th>Port</th><th>Status</th><th>Banner / Service</th></tr></thead>
+              <tbody>
+                {% for p in scan_result['ports'] %}
+                <tr>
+                  <td>{{ p['port'] }}</td>
+                  <td class="{{ 'ok' if p['open'] else 'no' }}">{{ 'Open' if p['open'] else 'Closed' }}</td>
+                  <td class="mono">{{ p['banner'] }}</td>
+                </tr>
+                {% endfor %}
+              </tbody>
+            </table>
+          {% endif %}
+          {% if scan_result.get('full_scan_meta') %}
+            <p class="muted">Full scan duration: {{ scan_result['full_scan_meta']['duration_seconds'] }}s — Open ports found: {{ scan_result['full_scan_meta']['open_found'] }}</p>
+          {% endif %}
+        </section>
+        {% endif %}
+
+        {% if scan_result.get('vulns') %}
+        <section>
+          <h4>Candidate Vulnerabilities (demo)</h4>
+          <table class="nice">
+            <thead><tr><th>Service</th><th>CVE</th><th>Summary</th><th>Link</th></tr></thead>
+            <tbody>
+              {% for v in scan_result['vulns'] %}
+              <tr>
+                <td>{{ v['service'] }}</td>
+                <td>{{ v['cve'] }}</td>
+                <td>{{ v['summary'] }}</td>
+                <td><a href="{{ v['link'] }}" target="_blank">details</a></td>
+              </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </section>
+        {% endif %}
+
+      </div>
+      {% endif %}
+    </section>
+
+    <section id="people" class="tab">
+      <div class="card">
+        <h2>People Search (placeholder)</h2>
+        <p class="muted">This module is a placeholder. Implement only with ethical/legal sources and consent.</p>
+        <form id="people-form" class="form" onsubmit="return false;">
+          <label class="field">
+            <span>Full name</span>
+            <input type="text" name="name" placeholder="Full name">
+          </label>
+          <div class="actions">
+            <button class="btn" onclick="doPeopleSearch()">Search (placeholder)</button>
+          </div>
+        </form>
+        <div id="people-results"></div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="foot">
+    <small>For demo/education. Always obtain authorization before active testing.</small>
+  </footer>
+
+  <script src="{{ url_for('static', filename='script.js') }}"></script>
+</body>
+</html>

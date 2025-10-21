@@ -1,0 +1,45 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cyber Recon Portal - Choose Interface</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body class="interface-selection">
+    <div class="interface-container">
+        <div class="login-header">
+            <h1 class="glitch">🛡️ CYBER RECON PORTAL</h1>
+            <p>SELECT OPERATIONAL INTERFACE</p>
+        </div>
+        
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                {% for category, message in messages %}
+                    <div class="alert alert-{{ category }}">{{ message }}</div>
+                {% endfor %}
+            {% endif %}
+        {% endwith %}
+        
+        <div class="interface-options">
+            <a href="{{ url_for('professional_interface') }}" class="interface-option">
+                <h3>🔧 PROFESSIONAL MODE</h3>
+                <p>Advanced scanning with GeoIP, OS detection, and comprehensive reporting</p>
+                <p><strong>For security professionals and organizations</strong></p>
+            </a>
+            
+            <a href="{{ url_for('personal_setup') }}" class="interface-option">
+                <h3>👤 PERSONAL MODE</h3>
+                <p>Basic scanning with personal profile setup</p>
+                <p><strong>For individual users and testing</strong></p>
+            </a>
+        </div>
+        
+        <div style="margin-top: 2rem; color: #00cc00;">
+            <p>Logged in as: <strong>{{ session.username }}</strong></p>
+            <a href="{{ url_for('logout') }}" style="color: #ff4444; text-decoration: none;">🚪 LOGOUT</a>
+        </div>
+    </div>
+<div class="made-by">🚀 CYBER RECON PORTAL • <strong>MADE BY UDYANSH SINGH SHAH</strong> 🚀</div></body>
+</html>
+

@@ -1,0 +1,52 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cyber Recon Portal - Login</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body class="login-body">
+    <div class="login-container">
+        <div class="login-header">
+            <h1 class="glitch">🔒 CYBER RECON PORTAL</h1>
+            <p>ADVANCED NETWORK SECURITY SCANNER</p>
+        </div>
+        
+        <div class="login-form">
+            {% with messages = get_flashed_messages(with_categories=true) %}
+                {% if messages %}
+                    {% for category, message in messages %}
+                        <div class="alert alert-{{ category }}">{{ message }}</div>
+                    {% endfor %}
+                {% endif %}
+            {% endwith %}
+            
+            <form method="POST">
+                <div class="form-group">
+                    <label for="username">USERNAME:</label>
+                    <input type="text" id="username" name="username" required class="terminal-input">
+                </div>
+                
+                <div class="form-group">
+                    <label for="password">PASSWORD:</label>
+                    <input type="password" id="password" name="password" required class="terminal-input">
+                </div>
+                
+                <button type="submit" class="cyber-button" style="width: 100%;">LOGIN</button>
+            </form>
+            
+            <div class="demo-credentials">
+                <h3>DEMO CREDENTIALS:</h3>
+                <p>Username: <strong>udyansh</strong></p>
+                <p>Password: <strong>cyber123</strong></p>
+            </div>
+        </div>
+        
+        <div class="security-warning">
+            <p>⚠️ AUTHORIZED USE ONLY • EDUCATIONAL PURPOSE</p>
+        </div>
+    </div>
+<div class="made-by">🚀 CYBER RECON PORTAL • <strong>MADE BY UDYANSH SINGH SHAH</strong> 🚀</div></body>
+</html>
+

@@ -1,0 +1,49 @@
+/* static/style.css - dark hacker theme */
+:root {
+  --bg: #0b0f12;
+  --card: #0f1720;
+  --muted: #9aa6b2;
+  --accent: #22d3ee;
+  --accent-2: #7c3aed;
+  --text: #dbeafe;
+  --ok: #4ade80;
+  --no: #fb7185;
+}
+*{box-sizing:border-box}
+html,body{height:100%; margin:0; font-family:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial; background:linear-gradient(180deg,#051019 0%, #071021 100%); color:var(--text);}
+
+.mast{padding:18px 12px; text-align:center; border-bottom:1px solid rgba(255,255,255,0.03)}
+.brand h1{margin:0; letter-spacing:2px; font-size:20px; color:var(--accent);}
+.brand .tag{margin:6px 0 0; color:var(--muted); font-size:13px}
+
+.tabs{display:flex; justify-content:center; gap:10px; padding:14px}
+.tab-btn{background:transparent; color:var(--muted); border:1px solid rgba(255,255,255,0.04); padding:8px 14px; border-radius:8px; cursor:pointer; font-weight:600}
+.tab-btn.active{background:linear-gradient(90deg,var(--accent-2),var(--accent)); color:#021; box-shadow:0 6px 18px rgba(124,58,237,0.12)}
+
+.container{max-width:1000px; margin:18px auto; padding:0 16px}
+.card{background:linear-gradient(180deg, rgba(255,255,255,0.02), rgba(255,255,255,0.01)); border:1px solid rgba(255,255,255,0.03); padding:18px; border-radius:10px; margin-bottom:16px}
+.card h2{margin:0 0 8px}
+.muted{color:var(--muted); font-size:13px}
+
+/* form */
+.form .field{display:block; margin:12px 0}
+.form .field span{display:block; color:var(--muted); font-size:13px; margin-bottom:6px}
+.form input[type="text"]{width:100%; padding:10px 12px; border-radius:8px; border:1px solid rgba(255,255,255,0.04); background:rgba(255,255,255,0.02); color:var(--text); outline:none}
+.form .inline{display:flex; align-items:center; gap:10px}
+.actions{margin-top:12px}
+.btn{background:linear-gradient(90deg,var(--accent-2),var(--accent)); color:#021; border:none; padding:10px 14px; border-radius:8px; font-weight:700; cursor:pointer}
+
+/* results */
+.results h3{margin:6px 0 12px}
+.target{color:var(--accent); font-weight:700}
+.mono{font-family:ui-monospace, SFMono-Regular, Menlo, Monaco, "Roboto Mono", "Courier New", monospace; font-size:13px; color:#d7eefe}
+
+/* table */
+table.nice{width:100%; border-collapse:collapse; margin-top:10px}
+table.nice th, table.nice td{padding:8px 10px; border:1px solid rgba(255,255,255,0.03); text-align:left; vertical-align:top}
+table.nice thead th{background:rgba(255,255,255,0.02); color:var(--muted)}
+.ok{color:var(--ok); font-weight:700}
+.no{color:var(--no); font-weight:700}
+
+/* footer */
+.foot{text-align:center; color:var(--muted); padding:14px 0; font-size:12px}

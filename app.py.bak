@@ -1,0 +1,235 @@
+# app.py
+# Cyber Recon Portal - Flask backend
+# Passive lookups + optional short/full port scans (use responsibly)
+
+from flask import Flask, render_template, request
+import whois
+import dns.resolver
+import socket
+import ssl
+import os
+import asyncio
+import ipaddress
+import time
+
+app = Flask(__name__)
+
+# ----- Configuration -----
+COMMON_PORTS = [21,22,23,25,53,80,110,143,443,445,465,587,993,995,3306,3389,8080]
+# Concurrency defaults (tune down on low-resource machines)
+FULL_SCAN_CONCURRENCY = int(os.getenv("FULL_SCAN_CONCURRENCY", "200"))
+# Safety gates: must be explicitly enabled
+ALLOW_ACTIVE_SCAN = os.getenv("ALLOW_ACTIVE_SCAN", "0") == "1"
+ALLOW_FULL_PORT_SCAN = os.getenv("ALLOW_FULL_PORT_SCAN", "0") == "1"
+# Optional Vulners API key (not required for demo)
+VULNERS_API_KEY = os.getenv("VULNERS_API_KEY", "")
+
+# ----- Safety helper -----
+def is_private_or_loopback(hostname):
+    try:
+        ip = socket.gethostbyname(hostname)
+        addr = ipaddress.ip_address(ip)
+        return addr.is_private or addr.is_loopback
+    except Exception:
+        return False
+
+# ----- Async TCP connect + banner grab (single port) -----
+async def tcp_connect_once(host, port, timeout=2):
+    try:
+        reader, writer = await asyncio.open_connection(host, port)
+    except Exception:
+        return {"port": port, "open": False, "banner": None}
+    banner = ""
+    try:
+        # try provoking a banner
+        writer.write(b"\r\n")
+        await writer.drain()
+        data = await asyncio.wait_for(reader.read(512), timeout=1)
+        if data:
+            banner = data.decode(errors="ignore").strip()
+    except Exception:
+        banner = ""
+    try:
+        writer.close()
+        await writer.wait_closed()
+    except Exception:
+        pass
+    return {"port": port, "open": True, "banner": banner}
+
+# ----- Short list async scan (common ports) -----
+async def scan_ports_async(host, ports, timeout=2, concurrency=200):
+    sem = asyncio.Semaphore(concurrency)
+    async def worker(p):
+        async with sem:
+            return await tcp_connect_once(host, p, timeout=timeout)
+    tasks = [asyncio.create_task(worker(p)) for p in ports]
+    results = await asyncio.gather(*tasks)
+    return results
+
+# ----- Full-range scanner (1..65535) with chunking and concurrency -----
+async def scan_full_ports_async(host, start_port=1, end_port=65535, concurrency=200, timeout=2):
+    sem = asyncio.Semaphore(concurrency)
+    async def worker(p):
+        async with sem:
+            return await tcp_connect_once(host, p, timeout=timeout)
+    results = []
+    chunk_size = max(512, concurrency * 2)
+    p = start_port
+    while p <= end_port:
+        end = min(end_port, p + chunk_size - 1)
+        tasks = [asyncio.create_task(worker(port)) for port in range(p, end + 1)]
+        chunk_results = await asyncio.gather(*tasks)
+        results.extend(chunk_results)
+        p = end + 1
+    return results
+
+# ----- Simple vulnerability stub (demo only) -----
+def vuln_stub_from_banner(banner):
+    if not banner:
+        return []
+    b = banner.lower()
+    res = []
+    if "apache" in b:
+        res.append({"service":"apache","cve":"CVE-2021-41773","summary":"Example Apache path traversal (demo)","link":"https://nvd.nist.gov"})
+    if "nginx" in b:
+        res.append({"service":"nginx","cve":"CVE-2019-20372","summary":"Example nginx vuln (demo)","link":"https://nvd.nist.gov"})
+    if "openssh" in b or "ssh" in b:
+        res.append({"service":"ssh","cve":"CVE-2018-15473","summary":"Example SSH issue (demo)","link":"https://nvd.nist.gov"})
+    if "http" in b and "microsoft" in b:
+        res.append({"service":"iis","cve":"CVE-2015-1635","summary":"Example IIS vuln (demo)","link":"https://nvd.nist.gov"})
+    return res
+
+# (Optional) add Vulners integration later for real CVE mapping
+
+# ----- Routes -----
+@app.route('/')
+def index():
+    return render_template('index.html')
+
+@app.route('/scan-site', methods=['POST'])
+def scan_site():
+    target = (request.form.get('target') or "").strip()
+    want_short_scan = request.form.get('scan_ports') == '1'
+    want_full_scan = request.form.get('scan_all_ports') == '1'
+    result = {}
+
+    if not target:
+        result['error'] = "No domain or IP provided."
+        return render_template('index.html', scan_result=result, target=target)
+
+    # Normalize (strip protocol / path)
+    if target.startswith("http://"):
+        target = target[7:]
+    if target.startswith("https://"):
+        target = target[8:]
+    target = target.split('/')[0]
+
+    # --- WHOIS ---
+    try:
+        w = whois.whois(target)
+        domain = getattr(w, 'domain_name', None) or getattr(w, 'domain', None) or target
+        registrar = getattr(w, 'registrar', None)
+        creation = getattr(w, 'creation_date', None)
+        expiration = getattr(w, 'expiration_date', None)
+        result['whois'] = {
+            'domain': domain,
+            'registrar': registrar,
+            'creation_date': str(creation),
+            'expiration_date': str(expiration)
+        }
+    except Exception as e:
+        result['whois'] = f"WHOIS error: {e}"
+
+    # --- DNS ---
+    dns_records = {}
+    try:
+        for rtype in ['A','AAAA','MX','NS','TXT','CNAME']:
+            try:
+                answers = dns.resolver.resolve(target, rtype, lifetime=3)
+                dns_records[rtype] = [r.to_text() for r in answers]
+            except Exception:
+                dns_records[rtype] = []
+        result['dns'] = dns_records
+    except Exception as e:
+        result['dns'] = f"DNS error: {e}"
+
+    # --- SSL ---
+    try:
+        context = ssl.create_default_context()
+        with socket.create_connection((target, 443), timeout=5) as sock:
+            with context.wrap_socket(sock, server_hostname=target) as ssock:
+                cert = ssock.getpeercert()
+                result['ssl'] = {
+                    'subject': cert.get('subject'),
+                    'issuer': cert.get('issuer'),
+                    'valid_from': cert.get('notBefore'),
+                    'valid_to': cert.get('notAfter')
+                }
+    except Exception as e:
+        result['ssl'] = f"SSL error: {e}"
+
+    # --- Short common ports (optional) ---
+    if want_short_scan:
+        if not ALLOW_ACTIVE_SCAN:
+            result['ports'] = "Active scanning disabled on this server (set ALLOW_ACTIVE_SCAN=1 to enable)."
+        elif not is_private_or_loopback(target):
+            result['ports'] = "Short active scans are restricted to private/loopback addresses for safety."
+        else:
+            try:
+                loop = asyncio.new_event_loop()
+                asyncio.set_event_loop(loop)
+                ports_res = loop.run_until_complete(scan_ports_async(target, COMMON_PORTS, concurrency=200))
+                result['ports'] = ports_res
+                # vuln mapping (demo heuristics)
+                vulns = []
+                for p in ports_res:
+                    if p.get('open') and p.get('banner'):
+                        vulns += vuln_stub_from_banner(p.get('banner'))
+                # dedupe
+                seen = set(); dedup = []
+                for v in vulns:
+                    key = v.get('cve') or v.get('link')
+                    if key and key not in seen:
+                        seen.add(key); dedup.append(v)
+                result['vulns'] = dedup
+            except Exception as e:
+                result['ports'] = f"Short port scan error: {e}"
+
+    # --- Full-range scan (1..65535) ---
+    if want_full_scan:
+        # safety: require explicit env flag AND local/private target
+        if not ALLOW_FULL_PORT_SCAN:
+            result['ports'] = "Full port scans are disabled (set ALLOW_FULL_PORT_SCAN=1 to enable)."
+        elif not is_private_or_loopback(target):
+            result['ports'] = "Full scans are restricted to private/loopback addresses for safety."
+        else:
+            try:
+                loop = asyncio.new_event_loop()
+                asyncio.set_event_loop(loop)
+                start_time = time.time()
+                full_res = loop.run_until_complete(scan_full_ports_async(target, 1, 65535, concurrency=FULL_SCAN_CONCURRENCY))
+                duration = round(time.time() - start_time, 2)
+                # keep only open ports to keep the page manageable
+                open_ports = [p for p in full_res if p.get('open')]
+                result['ports'] = open_ports
+                result['full_scan_meta'] = {"duration_seconds": duration, "open_found": len(open_ports)}
+                # vuln mapping from banners
+                vulns = []
+                for p in open_ports:
+                    if p.get('banner'):
+                        vulns += vuln_stub_from_banner(p.get('banner'))
+                seen = set(); dedup = []
+                for v in vulns:
+                    key = v.get('cve') or v.get('link')
+                    if key and key not in seen:
+                        seen.add(key); dedup.append(v)
+                result['vulns'] = dedup
+            except Exception as e:
+                result['ports'] = f"Full port scan error: {e}"
+
+    return render_template('index.html', scan_result=result, target=target)
+
+
+if __name__ == '__main__':
+    # debug True for development only
+    app.run(debug=True)

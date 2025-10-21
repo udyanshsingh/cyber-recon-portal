@@ -1,0 +1,78 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>People Search - Find Anyone</title>
+    <link rel="stylesheet" href="../styles.css">
+    <link rel="stylesheet" href="search.css">
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>🔍 People Search</h1>
+            <p>Find people by name, email, or image</p>
+            <a href="../index.html" class="back-link">← Back to Main Site</a>
+        </header>
+
+        <div class="search-options">
+            <div class="option-tabs">
+                <button class="tab-btn active" data-tab="name">Search by Name</button>
+                <button class="tab-btn" data-tab="email">Search by Email</button>
+                <button class="tab-btn" data-tab="image">Search by Image</button>
+            </div>
+
+            <!-- Name Search -->
+            <div id="name-tab" class="tab-content active">
+                <form id="name-search-form" class="search-form">
+                    <div class="input-group">
+                        <input type="text" id="person-name" placeholder="Enter full name (e.g., John Smith)" required>
+                        <button type="submit">🔍 Search Name</button>
+                    </div>
+                </form>
+            </div>
+
+            <!-- Email Search -->
+            <div id="email-tab" class="tab-content">
+                <form id="email-search-form" class="search-form">
+                    <div class="input-group">
+                        <input type="email" id="person-email" placeholder="Enter email address" required>
+                        <button type="submit">🔍 Search Email</button>
+                    </div>
+                </form>
+            </div>
+
+            <!-- Image Search -->
+            <div id="image-tab" class="tab-content">
+                <form id="image-search-form" class="search-form">
+                    <div class="input-group">
+                        <input type="file" id="person-image" accept="image/*" required>
+                        <button type="submit">🔍 Search Image</button>
+                    </div>
+                    <div id="image-preview" class="image-preview"></div>
+                </form>
+            </div>
+        </div>
+
+        <div id="search-results" class="search-results">
+            <div class="loading-spinner" id="loading-spinner" style="display: none;">
+                <div class="spinner"></div>
+                <p>Searching across multiple platforms...</p>
+            </div>
+            <div id="results-container"></div>
+        </div>
+
+        <div class="features">
+            <h3>🌐 What we search:</h3>
+            <div class="platforms">
+                <div class="platform">Google Search</div>
+                <div class="platform">Social Media</div>
+                <div class="platform">Professional Networks</div>
+                <div class="platform">Public Records</div>
+            </div>
+        </div>
+    </div>
+
+    <script src="search.js"></script>
+</body>
+</html>

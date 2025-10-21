@@ -1,0 +1,345 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>People Search - Cyber Recon Portal</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <style>
+        .search-results {
+            margin-top: 2rem;
+        }
+        .platform-section {
+            background: rgba(26, 0, 26, 0.9);
+            border: 2px solid #ff00ff;
+            border-radius: 10px;
+            padding: 1.5rem;
+            margin-bottom: 1.5rem;
+        }
+        .profile-card {
+            background: rgba(38, 0, 38, 0.7);
+            border: 1px solid #ff66ff;
+            border-radius: 5px;
+            padding: 1rem;
+            margin-bottom: 1rem;
+        }
+        .profile-card h4 {
+            color: #ff00ff;
+            margin-bottom: 0.5rem;
+        }
+        .profile-card a {
+            color: #ff66ff;
+            text-decoration: none;
+        }
+        .profile-card a:hover {
+            color: #ff00ff;
+            text-decoration: underline;
+        }
+        .search-stats {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1rem;
+            margin-bottom: 2rem;
+        }
+        .stat-card {
+            background: rgba(38, 0, 38, 0.7);
+            border: 1px solid #ff00ff;
+            border-radius: 5px;
+            padding: 1rem;
+            text-align: center;
+        }
+        .stat-number {
+            font-size: 2rem;
+            color: #ff00ff;
+            font-weight: bold;
+        }
+        .stat-label {
+            color: #ff66ff;
+            font-size: 0.9rem;
+        }
+        .photo-search-section {
+            background: rgba(26, 0, 26, 0.9);
+            border: 2px solid #ff00ff;
+            border-radius: 10px;
+            padding: 1.5rem;
+            margin-bottom: 1.5rem;
+        }
+        .no-results {
+            text-align: center;
+            padding: 2rem;
+            color: #ff66ff;
+        }
+    </style>
+</head>
+<body class="dashboard-body">
+    <div class="header">
+        <h1 class="glitch">🔍 ADVANCED PEOPLE SEARCH</h1>
+        <div class="user-info">
+            Welcome, <strong>{{ session.username }}</strong> | 
+            <a href="{{ url_for('dashboard') }}" class="logout-btn">📊 DASHBOARD</a> |
+            <a href="{{ url_for('tools') }}" class="logout-btn">🛠️ TOOLS</a> |
+            <a href="{{ url_for('logout') }}" class="logout-btn">🚪 LOGOUT</a>
+        </div>
+    </div>
+
+    <div class="container">
+        <!-- Flash Messages -->
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                {% for category, message in messages %}
+                    <div class="alert alert-{{ category }}">{{ message }}</div>
+                {% endfor %}
+            {% endif %}
+        {% endwith %}
+
+        <div class="scan-form-container">
+            <h2>👤 REAL PEOPLE SEARCH ENGINE</h2>
+            <p style="color: #ff66ff; margin-bottom: 1.5rem;">
+                Search across social media, professional networks, and the entire internet to find genuine information about people
+            </p>
+            
+            <form method="POST" id="people-search-form">
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="full_name">FULL NAME:</label>
+                        <input type="text" id="full_name" name="full_name" class="terminal-input" placeholder="John Doe" value="{{ request.form.full_name if request.form }}">
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="email">EMAIL:</label>
+                        <input type="email" id="email" name="email" class="terminal-input" placeholder="john.doe@example.com" value="{{ request.form.email if request.form }}">
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="phone">PHONE:</label>
+                        <input type="text" id="phone" name="phone" class="terminal-input" placeholder="+1234567890" value="{{ request.form.phone if request.form }}">
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="username">USERNAME:</label>
+                        <input type="text" id="username" name="username" class="terminal-input" placeholder="johndoe" value="{{ request.form.username if request.form }}">
+                    </div>
+                </div>
+                
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="location">LOCATION:</label>
+                        <input type="text" id="location" name="location" class="terminal-input" placeholder="New York, USA" value="{{ request.form.location if request.form }}">
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="company">COMPANY/ORGANIZATION:</label>
+                        <input type="text" id="company" name="company" class="terminal-input" placeholder="Google Inc" value="{{ request.form.company if request.form }}">
+                    </div>
+                </div>
+                
+                <div class="scan-type-selector">
+                    <div class="scan-type-option">
+                        <input type="radio" id="basic_search" name="search_type" value="basic" checked>
+                        <label for="basic_search">🔍 BASIC SEARCH</label>
+                    </div>
+                    <div class="scan-type-option">
+                        <input type="radio" id="advanced_search" name="search_type" value="advanced">
+                        <label for="advanced_search">🎯 ADVANCED SEARCH</label>
+                    </div>
+                </div>
+                
+                <button type="submit" class="cyber-button">🚀 INITIATE REAL PEOPLE SEARCH</button>
+            </form>
+        </div>
+
+        <!-- Photo Search Section -->
+        <div class="photo-search-section">
+            <h3>🖼️ REVERSE IMAGE SEARCH (Coming Soon)</h3>
+            <p style="color: #ff66ff; margin-bottom: 1rem;">
+                Upload a photo to search for the person across social media platforms
+            </p>
+            <div style="background: rgba(38, 0, 38, 0.7); padding: 1rem; border-radius: 5px;">
+                <p style="color: #ff66ff; text-align: center;">
+                    🔧 Feature in Development - Reverse image search using facial recognition
+                </p>
+            </div>
+        </div>
+
+        <!-- Search Results -->
+        {% if search_performed %}
+        <div class="search-results">
+            <h2>📋 SEARCH RESULTS</h2>
+            
+            {% if search_results and search_results.search_stats.total_results > 0 %}
+            <!-- Search Statistics -->
+            <div class="search-stats">
+                <div class="stat-card">
+                    <div class="stat-number">{{ search_results.search_stats.total_results }}</div>
+                    <div class="stat-label">TOTAL RESULTS</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-number">{{ search_results.search_stats.social_media_profiles }}</div>
+                    <div class="stat-label">SOCIAL PROFILES</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-number">{{ search_results.search_stats.emails_found }}</div>
+                    <div class="stat-label">EMAILS FOUND</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-number">{{ search_results.search_stats.websites_found }}</div>
+                    <div class="stat-label">WEBSITES FOUND</div>
+                </div>
+            </div>
+
+            <!-- Social Media Results -->
+            {% if search_results.social_media %}
+            <div class="platform-section">
+                <h3>📱 SOCIAL MEDIA PROFILES</h3>
+                {% for platform, profiles in search_results.social_media.items() %}
+                    {% if profiles %}
+                    <h4 style="color: #ff00ff; margin: 1rem 0 0.5rem 0;">{{ platform|upper }}</h4>
+                    {% for profile in profiles %}
+                    <div class="profile-card">
+                        <h4>{{ profile.title }}</h4>
+                        <p><strong>URL:</strong> <a href="{{ profile.url }}" target="_blank">{{ profile.url[:80] }}{% if profile.url|length > 80 %}...{% endif %}</a></p>
+                        {% if profile.snippet %}
+                        <p><strong>Info:</strong> {{ profile.snippet[:150] }}{% if profile.snippet|length > 150 %}...{% endif %}</p>
+                        {% endif %}
+                    </div>
+                    {% endfor %}
+                    {% endif %}
+                {% endfor %}
+            </div>
+            {% endif %}
+
+            <!-- Contact Information -->
+            {% if search_results.contact_info.emails or search_results.contact_info.phones %}
+            <div class="platform-section">
+                <h3>📧 CONTACT INFORMATION</h3>
+                {% if search_results.contact_info.emails %}
+                <h4 style="color: #ff00ff; margin: 1rem 0 0.5rem 0;">EMAIL ADDRESSES</h4>
+                {% for email in search_results.contact_info.emails %}
+                <div class="profile-card">
+                    <h4>{{ email }}</h4>
+                    <p><strong>Type:</strong> Personal/Business Email</p>
+                </div>
+                {% endfor %}
+                {% endif %}
+                
+                {% if search_results.contact_info.phones %}
+                <h4 style="color: #ff00ff; margin: 1rem 0 0.5rem 0;">PHONE NUMBERS</h4>
+                {% for phone in search_results.contact_info.phones %}
+                <div class="profile-card">
+                    <h4>{{ phone }}</h4>
+                    <p><strong>Type:</strong> Contact Number</p>
+                </div>
+                {% endfor %}
+                {% endif %}
+            </div>
+            {% endif %}
+
+            <!-- Online Presence -->
+            {% if search_results.online_presence %}
+            <div class="platform-section">
+                <h3>🌐 ONLINE PRESENCE & WEBSITES</h3>
+                {% for presence in search_results.online_presence[:10] %}
+                <div class="profile-card">
+                    <h4>{{ presence.title }}</h4>
+                    <p><strong>URL:</strong> <a href="{{ presence.url }}" target="_blank">{{ presence.url[:80] }}{% if presence.url|length > 80 %}...{% endif %}</a></p>
+                    {% if presence.snippet %}
+                    <p><strong>Description:</strong> {{ presence.snippet[:200] }}{% if presence.snippet|length > 200 %}...{% endif %}</p>
+                    {% endif %}
+                </div>
+                {% endfor %}
+            </div>
+            {% endif %}
+
+            <!-- Export Options -->
+            <div class="platform-section">
+                <h3>📊 EXPORT RESULTS</h3>
+                <div class="export-buttons">
+                    <a href="{{ url_for('export_people_report') }}" class="export-btn">📥 EXPORT FULL REPORT</a>
+                    <button onclick="printResults()" class="report-btn">🖨️ PRINT RESULTS</button>
+                </div>
+            </div>
+
+            {% else %}
+            <div class="platform-section">
+                <div class="no-results">
+                    <h3>❌ NO RESULTS FOUND</h3>
+                    <p>No online presence or social media profiles found for the provided information.</p>
+                    <p>Try using different search terms or more specific information.</p>
+                </div>
+            </div>
+            {% endif %}
+        </div>
+        {% endif %}
+
+        <!-- Search Information -->
+        <div class="intelligence-card">
+            <h2>🎓 REAL SEARCH CAPABILITIES</h2>
+            <div class="intel-grid">
+                <div class="intel-item">
+                    <strong>✅ ACTUAL SOCIAL MEDIA SEARCH</strong>
+                    <span>Real-time search across Facebook, LinkedIn, Twitter, Instagram, YouTube</span>
+                </div>
+                <div class="intel-item">
+                    <strong>✅ GOOGLE SEARCH INTEGRATION</strong>
+                    <span>Comprehensive web search for online presence and mentions</span>
+                </div>
+                <div class="intel-item">
+                    <strong>✅ PROFESSIONAL NETWORK SEARCH</strong>
+                    <span>LinkedIn profiles, professional background, work history</span>
+                </div>
+                <div class="intel-item">
+                    <strong>✅ CONTACT INFORMATION</strong>
+                    <span>Email addresses, phone numbers, professional contacts</span>
+                </div>
+                <div class="intel-item">
+                    <strong>✅ DIGITAL FOOTPRINT ANALYSIS</strong>
+                    <span>Complete online presence and digital footprint mapping</span>
+                </div>
+                <div class="intel-item">
+                    <strong>✅ COMPREHENSIVE REPORTING</strong>
+                    <span>Detailed reports with all found information and sources</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Loading Overlay -->
+    <div id="loading" style="display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.9); z-index: 9999;">
+        <div style="position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); color: #ff00ff; text-align: center;">
+            <h3 class="glitch">🔄 SEARCHING ACROSS PLATFORMS...</h3>
+            <p>SCANNING SOCIAL MEDIA • SEARCHING WEB • ANALYZING DIGITAL FOOTPRINT</p>
+            <div class="loading-spinner"></div>
+            <p style="margin-top: 1rem; font-size: 0.9rem;">This may take 30-60 seconds</p>
+        </div>
+    </div>
+
+    <div class="made-by">🚀 CYBER RECON PORTAL • <strong>MADE BY UDYANSH SINGH SHAH</strong> 🚀</div>
+
+    <script>
+        // Show loading when form is submitted
+        document.getElementById("people-search-form").addEventListener("submit", function(e) {
+            document.getElementById("loading").style.display = "block";
+        });
+
+        function printResults() {
+            window.print();
+        }
+
+        // Auto-focus on name field
+        document.getElementById('full_name').focus();
+        
+        // Add required validation
+        document.getElementById('people-search-form').addEventListener('submit', function(e) {
+            const name = document.getElementById('full_name').value;
+            const email = document.getElementById('email').value;
+            const username = document.getElementById('username').value;
+            
+            if (!name && !email && !username) {
+                alert('Please provide at least a name, email, or username to search.');
+                e.preventDefault();
+                return false;
+            }
+        });
+    </script>
+</body>
+</html>
